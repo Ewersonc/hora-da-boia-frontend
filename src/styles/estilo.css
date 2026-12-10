@@ -222,19 +222,37 @@ dialog.largo { width: min(560px, calc(100% - 32px)); max-height: calc(100svh - 3
   font: inherit; font-size: 1.8rem; line-height: 1; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
   background: var(--fundo); color: var(--texto); border: 1px solid var(--borda);
 }
-.cardapio-fechar:hover { border-color: var(--destaque); color: var(--destaque); }
-.cardapio-grupo { margin-top: 28px; }
-.cardapio-grupo h3 { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; font-family: var(--fonte-titulo); font-size: 1.4rem; color: var(--destaque); }
-.cardapio-grupo h3::after { content: ""; flex: 1; height: 1px; background: var(--borda); }
-.cardapio-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 14px; }
-.produto { display: flex; flex-direction: column; background: var(--fundo); border: 1px solid var(--borda); border-radius: 14px; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; }
-.produto:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18); }
-.produto img { width: 100%; aspect-ratio: 16 / 9; max-height: 120px; object-fit: cover; display: block; background: var(--destaque-fundo); }
-.produto-corpo { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 10px 12px 12px; }
-.produto h4 { margin: 0; font-family: var(--fonte-titulo); font-size: 1rem; }
-.produto p { margin: 0; flex: 1; color: var(--texto-suave); font-size: 0.82rem; line-height: 1.35; }
-.preco { font-weight: 700; font-size: 1.1rem; color: var(--destaque); }
-.produto.esqueleto { min-height: 190px; animation: pulsar 1.2s ease-in-out infinite; }
+.cardapio-abas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 12px; }
+.cardapio-aba {
+  font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--borda); background: var(--fundo); color: var(--texto);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.cardapio-aba:hover { border-color: var(--destaque); }
+.cardapio-aba[aria-selected="true"] { background: var(--destaque); border-color: var(--destaque); color: #fff; }
+.cardapio-aba small { margin-left: 6px; font-weight: 400; opacity: 0.8; }
+.cardapio-aba:focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+/* A lista rola dentro do painel; o cabeçalho e as abas ficam sempre visíveis. */
+.cardapio-rolagem {
+  max-height: min(60svh, 520px); overflow-y: auto; overscroll-behavior: contain;
+  margin-right: -8px; padding: 4px 8px 4px 2px; scrollbar-width: thin; scrollbar-color: var(--borda) transparent;
+}
+.cardapio-rolagem:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 8px; }
+
+.cardapio-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 10px; }
+.produto { display: flex; flex-direction: column; background: var(--fundo); border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.produto:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16); }
+.produto img { width: 100%; aspect-ratio: 16 / 10; max-height: 90px; object-fit: cover; display: block; background: var(--destaque-fundo); }
+.produto-corpo { display: flex; flex-direction: column; gap: 3px; flex: 1; padding: 8px 10px 10px; }
+.produto h4 { margin: 0; font-family: var(--fonte-titulo); font-size: 0.92rem; line-height: 1.25; }
+.produto p {
+  margin: 0; flex: 1; color: var(--texto-suave); font-size: 0.78rem; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.preco { font-weight: 700; font-size: 1rem; color: var(--destaque); }
+.produto.esqueleto { min-height: 150px; animation: pulsar 1.2s ease-in-out infinite; }
+@media (prefers-color-scheme: dark) { .cardapio-aba[aria-selected="true"] { color: #10151d; } }
 
 @keyframes subir { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes pulsar { 50% { opacity: 0.55; } }
