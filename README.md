@@ -36,18 +36,28 @@ VITE_API_URL=http://localhost:8080
 
 Em produção, defina `VITE_API_URL` com o endereço público da API **antes** de rodar `npm run build` (o valor é gravado no build) e informe o endereço do front em `CORS_ORIGENS` no backend.
 
-## Telas
+## Rotas e perfis
 
-- `/` **Home** (pública): imagem de fundo, botões *Cardápio* e *Agendar horário*. O cardápio abre na própria página, com pratos e bebidas vindos da API (`GET /api/cardapio`). *Agendar horário* abre um modal com nome e telefone (máscara brasileira) e segue para `/reservar`.
-- `/entrar`: acesso com e-mail e senha (equipe e clientes que já têm conta com senha).
-- `/produtos` (administrador): gestão do cardápio, com pré-visualização da foto, validações, confirmação de exclusão e mensagens de resultado.
-- **Painéis da equipe** (`/agenda`, `/balcao`, e para o administrador `/produtos`, `/mesas`, `/configuracoes`, `/atendentes`, `/historico`): usam `components/layout/PainelLayout.jsx`, com sidebar fixa à esquerda. Ela recolhe e expande (a preferência fica salva no navegador) e, em telas até 900 px, vira uma gaveta aberta pelo botão de menu. Os itens vêm de `config/menus.js` conforme o perfil: o atendente vê só Agenda e Reserva de balcão. As permissões continuam sendo validadas no backend.
-- **Mapa de mesas** (`/mapa-mesas`, atendente e administrador): cartões por mesa em verde (livre), amarelo (reservada) e vermelho (ocupada), com contadores, atualização a cada 30 s, consulta de outro horário e ações *Cliente chegou*, *Não compareceu* e *Cancelar reserva*.
-- **Avaliações:** o cliente avalia a visita em *Minhas reservas* (1 a 5 estrelas e comentário curto). O administrador vê o histórico, a média e o filtro por nota em `/avaliacoes`.
-- **Páginas do cliente** (`/reservar`, `/minhas-reservas`): `components/layout/ClienteLayout.jsx`, mesma ambientação da Home e sem sidebar. A nova reserva mostra etapas, seletor de pessoas, atalhos de data e todos os horários da grade (livres, selecionado e indisponíveis), consultando `GET /api/disponibilidade` a cada mudança. O frontend não calcula disponibilidade: usa exatamente o que o backend devolve.
-- **Componentes compartilhados:** `CabecalhoPagina`, `Indicador`, `Icones`, `Modal`, `ModalConfirmar`, `SeloStatus`, `FichasHorario` e as classes de `src/styles/estilo.css` (cores, botões, campos, cartões e tabelas vêm das mesmas variáveis da Home).
+| Rota | Tela | Perfis |
+| --- | --- | --- |
+| `/` | Home: cardápio por abas (pratos, bebidas, sobremesas) e **Agendar horário** | público |
+| `/entrar` | Acesso com e-mail e senha | público |
+| `/reservar`, `/minhas-reservas` | Nova reserva e reservas do cliente (com avaliação da visita) | CLIENTE |
+| `/agenda`, `/mapa-mesas`, `/balcao` | Agenda do dia, mapa de mesas e reserva de balcão | ATENDENTE, ADMINISTRADOR |
+| `/produtos`, `/mesas`, `/configuracoes`, `/atendentes`, `/avaliacoes`, `/historico` | Administração | ADMINISTRADOR |
 
-**Imagem de fundo:** a Home usa `public/imagens/hero.svg`, uma ilustração. Para usar uma foto de verdade, coloque `public/imagens/hero.jpg` e troque `--hero-imagem` em `src/styles/estilo.css`. As fotos dos produtos vêm do backend.
+Quem não tem sessão vai para `/entrar`; quem não tem o perfil da rota volta para `/`. Quando a API responde 401, a sessão é encerrada automaticamente. As permissões são validadas de novo no backend.
+
+## Como o sistema se comporta
+
+- **Home:** imagem de fundo e dois botões. *Cardápio* abre um painel com abas e rolagem própria, com os produtos vindos da API. *Agendar horário* abre um modal de nome e telefone (com máscara) e segue para a reserva.
+- **Nova reserva:** três etapas (data e pessoas, horário, confirmação). Os horários livres e indisponíveis vêm do backend; o frontend não calcula disponibilidade.
+- **Painéis da equipe:** sidebar à esquerda (`PainelLayout`) que recolhe e expande, com a preferência salva no navegador, e vira gaveta em telas até 900 px. Os itens vêm de `config/menus.js` conforme o perfil.
+- **Mapa de mesas:** cartões verdes (livre), amarelos (reservada) e vermelhos (ocupada), com atualização a cada 30 s, consulta de outro horário e ações *Cliente chegou*, *Não compareceu* e *Cancelar reserva*.
+- **Avaliações:** o cliente dá de 1 a 5 estrelas e um comentário curto; o administrador vê o histórico, a média e o filtro por nota.
+- **Cardápio (admin):** cadastro, edição, desativação e exclusão de pratos, sobremesas e bebidas, com pré-visualização da foto.
+- **Telefone:** máscara `(83) 99999-0000` e validação na identificação, na reserva de balcão e no cadastro de atendente.
+- **Imagem de fundo:** a Home usa `public/imagens/hero.svg`. Para usar uma foto, coloque `public/imagens/hero.jpg` e troque `--hero-imagem` em `src/styles/estilo.css`. As fotos dos produtos vêm do backend.
 
 ## Estrutura de pastas
 
@@ -58,32 +68,17 @@ src/
   config/               env.js (API_URL) e menus.js (menu por perfil)
   contexts/             AuthContext (sessão do usuário)
   hooks/                useAuth, useAlerta
-  routes/               RotaProtegida (exige sessão e perfil)
+  routes/               RotaProtegida (sessão e layout) e RequerPerfil
   services/             http.js (cliente HTTP + token JWT) e um serviço por assunto
-                        (auth, cardapio, produtos, disponibilidade, reservas, mesas, atendentes, configuracoes)
-  utils/                datas.js, status.js, erros.js, telefone.js, moeda.js
-  components/           Alerta, Modal, FichasHorario, SeloStatus
-    reservas/           CartaoReserva e modais de alterar/cancelar
-    mesas/              ModalMesa
-    atendentes/         ModalAtendente
-    home/               Cardapio, CartaoProduto, ModalAgendar
+  utils/                datas, status, erros, telefone, moeda
+  components/           Alerta, Modal, ModalConfirmar, Estrelas, FichasHorario, SeloStatus
     layout/             PainelLayout, ClienteLayout, CabecalhoPagina, Indicador, Icones
-    produtos/           ModalProduto
+    home/               Cardapio, CartaoProduto, ModalAgendar
+    reservas/           CartaoReserva e modais de alterar, cancelar e avaliar
+    produtos/ mesas/ atendentes/   modais de cadastro
   pages/                uma página por tela
-  styles/estilo.css     estilos globais
+  styles/estilo.css     estilos globais (cores, botões, cartões e tabelas)
 ```
-
-## Rotas e perfis
-
-| Rota | Página | Perfis |
-| --- | --- | --- |
-| `/` | Home (cardápio e Agendar horário) | público |
-| `/entrar` | Acesso com e-mail e senha | público |
-| `/reservar`, `/minhas-reservas` | Cliente | CLIENTE |
-| `/agenda`, `/balcao` | Equipe | ATENDENTE, ADMINISTRADOR |
-| `/produtos`, `/mesas`, `/configuracoes`, `/atendentes`, `/historico` | Administração | ADMINISTRADOR |
-
-Quem não tem sessão vai para `/entrar`; quem não tem o perfil da rota volta para `/`. Quando a API responde 401, a sessão é encerrada automaticamente.
 
 ## Hospedagem
 
